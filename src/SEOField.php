@@ -3,18 +3,18 @@
 namespace _34ml\SEO;
 
 use Filament\Actions\Action;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class SEOField
 {
-    public static function make(string $fieldDisplayName = null, $callbacks = null)
+    public static function make(?string $fieldDisplayName = null, $callbacks = null)
     {
-        if (count(config('filament-seo-field.locales')) == 0 ) {
+        if (count(config('filament-seo-field.locales')) == 0) {
             return new \Exception('Please add locales in config/seo.php');
         }
 
@@ -26,9 +26,9 @@ class SEOField
                             ->label('Index/Follow')
                             ->live()
                             ->options([
-                                'index, follow'       => 'Index and follow',
-                                'no index, follow'    => 'No index and follow',
-                                'index, no follow'    => 'Index and no follow',
+                                'index, follow' => 'Index and follow',
+                                'no index, follow' => 'No index and follow',
+                                'index, no follow' => 'Index and no follow',
                                 'no index, no follow' => 'No index and no follow',
                             ])
                             ->formatStateUsing(function (Select $component, ?Model $record) {
@@ -39,7 +39,7 @@ class SEOField
                                 "Choose whether search engines should index and follow this product page. Selecting 'Index' allows search engines to include it in search results, and 'Follow' lets them track links on the page."))
                             ->columnSpan(2),
                         TextInput::make($locale.'_title')
-                            ->label('Meta Title [' . $locale . ']')
+                            ->label('Meta Title ['.$locale.']')
                             ->formatStateUsing(function (TextInput $component, ?Model $record) use ($locale) {
                                 return $record?->seo_model ? $record->seo_model['title'][$locale] : null;
                             })
@@ -48,13 +48,13 @@ class SEOField
                             ->extraFieldWrapperAttributes(['class' => 'tooltip']) // for tooltip styling
                             ->hintAction(self::getHintActionWithToolTip(
                                 'Enter a concise, descriptive title for your product. This appears in search results and should include relevant keywords'))
-                            ->hidden(fn($get) => $get('follow') == 'no index, no follow'),
+                            ->hidden(fn ($get) => $get('follow') == 'no index, no follow'),
                         Textarea::make($locale.'_description')
-                            ->label( 'Meta Description [' . $locale . ']')
+                            ->label('Meta Description ['.$locale.']')
                             ->helperText(function (?string $state): string {
                                 return (string) Str::of(strlen($state))
                                     ->append(' / ')
-                                    ->append(160 . ' ');
+                                    ->append(160 .' ');
                             })
                             ->extraFieldWrapperAttributes(['class' => 'tooltip']) // for tooltip styling
                             ->hintAction(self::getHintActionWithToolTip(
@@ -63,10 +63,10 @@ class SEOField
                                 return $record?->seo_model ? $record->seo_model['description'][$locale] : null;
                             })
                             ->reactive()
-                            ->hidden(fn($get) => $get('follow') == 'no index, no follow')
+                            ->hidden(fn ($get) => $get('follow') == 'no index, no follow')
                             ->columnSpan(2),
                         TextInput::make($locale.'_keywords')
-                            ->label('Keywords [' . $locale . ']')
+                            ->label('Keywords ['.$locale.']')
                             ->formatStateUsing(function (TextInput $component, ?Model $record) use ($locale) {
                                 return $record?->seo_model ? $record->seo_model['keywords'][$locale] : null;
                             })
@@ -74,7 +74,7 @@ class SEOField
                             ->hintAction(self::getHintActionWithToolTip(
                                 'Add relevant keywords that customers might use to search for your product. Separate keywords with commas'))
 
-                            ->hidden(fn($get) => $get('follow') == 'no index, no follow')
+                            ->hidden(fn ($get) => $get('follow') == 'no index, no follow')
                             ->columnSpan(2),
                     ]
                 )
@@ -83,16 +83,16 @@ class SEOField
                     $record->load('seo_model');
                     if ($record->seo_model && $record->seo_model->exists) {
                         $record->seo_model->update([
-                            'title'       => array_merge($record->seo_model->title, [$locale => $state[$locale.'_title']]),
+                            'title' => array_merge($record->seo_model->title, [$locale => $state[$locale.'_title']]),
                             'description' => array_merge($record->seo_model->description, [$locale => $state[$locale.'_description']]),
-                            'keywords'    => array_merge($record->seo_model->keywords, [$locale => $state[$locale.'_keywords']]),
+                            'keywords' => array_merge($record->seo_model->keywords, [$locale => $state[$locale.'_keywords']]),
                             'follow_type' => $state['follow'],
                         ]);
                     } else {
                         $record->seo_model()->create([
-                            'title'       => [$locale => $state[$locale.'_title']],
+                            'title' => [$locale => $state[$locale.'_title']],
                             'description' => [$locale => $state[$locale.'_description']],
-                            'keywords'    => [$locale => $state[$locale.'_keywords']],
+                            'keywords' => [$locale => $state[$locale.'_keywords']],
                             'follow_type' => $state['follow'],
                         ]);
                     }
@@ -105,8 +105,8 @@ class SEOField
     }
 
     /**
-     * @param mixed $callbacks
-     * @param mixed $field
+     * @param  mixed  $field
+     *
      * @codeCoverageIgnore
      */
     public static function processCallbacks(mixed $callbacks, &$field): void
@@ -133,5 +133,4 @@ class SEOField
             ->label('')
             ->tooltip($tooltip);
     }
-
 }
